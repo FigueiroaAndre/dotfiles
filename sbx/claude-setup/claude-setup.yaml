@@ -6,8 +6,8 @@
 schemaVersion: "3"
 kind: mixin
 displayName: Claude setup
-description: Vim editor mode and a custom status line for Claude Code
-version: "1.0.0"
+description: Vim editor mode, scroll keys and a custom status line for Claude Code
+version: "1.1.0"
 
 # Run after the claude kit, so its settings.json exists before we edit it.
 requires: ["claude"]
@@ -16,6 +16,27 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       files:
+        # Scroll keys. Keyboard scroll needs the fullscreen renderer (tui setting below).
+        # Ctrl+K/J: one line up/down. Ctrl+U/D: half page up/down.
+        - path: /home/agent/.claude/keybindings.json
+          mode: "0644"
+          description: Scroll key bindings
+          content: |
+            {
+              "$schema": "https://www.schemastore.org/claude-code-keybindings.json",
+              "$docs": "https://code.claude.com/docs/en/keybindings",
+              "bindings": [
+                {
+                  "context": "Scroll",
+                  "bindings": {
+                    "ctrl+k": "scroll:lineUp",
+                    "ctrl+j": "scroll:lineDown",
+                    "ctrl+u": "scroll:halfPageUp",
+                    "ctrl+d": "scroll:halfPageDown"
+                  }
+                }
+              ]
+            }
         # The status line script. Edit it here. Claude runs it with bash.
         - path: /home/agent/.claude/statusline.sh
           mode: "0755"
@@ -148,6 +169,7 @@ capabilities:
             [ -s "$f" ] || echo '{}' > "$f"
             tmp=$(mktemp)
             jq '.editorMode = "vim"
+              | .tui = "fullscreen"
               | .statusLine = {
                   "type": "command",
                   "command": "bash /home/agent/.claude/statusline.sh",
@@ -155,11 +177,11 @@ capabilities:
                 }' "$f" > "$tmp"
             cat "$tmp" > "$f"
             rm -f "$tmp"
-            [ "$(id -u)" != 0 ] || chown agent:agent /home/agent/.claude "$f"
+            [ "$(id -u)" != 0 ] || chown agent:agent /home/agent/.claude "$f" /home/agent/.claude/keybindings.json 2>/dev/null || true
           user: "0"
-          description: Set vim editor mode and the status line in settings.json
+          description: Set vim editor mode, fullscreen UI and the status line in settings.json
       startup:
         # Same merge on every start, in case the base kit rewrote the file.
         - command: *merge-settings
           user: agent
-          description: Re-apply vim editor mode and the status line
+          description: Re-apply vim editor mode, fullscreen UI and the status line
