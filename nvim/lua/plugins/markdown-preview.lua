@@ -6,7 +6,7 @@ vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('markdown-preview-keymap', { clear = true }),
   pattern = 'markdown',
   callback = function(ev)
-    vim.keymap.set('n', '<leader>pp', '<cmd>MarkdownPreview<CR>', { buffer = ev.buf, desc = 'Markdown [P]review [P]lay' })
+    vim.keymap.set('n', '<leader>pm', '<cmd>MarkdownPreview<CR>', { buffer = ev.buf, desc = '[P]review [M]arkdown' })
     vim.keymap.set('n', '<leader>pd', '<cmd>MarkdownPreviewStop<CR>', { buffer = ev.buf, desc = 'Markdown [P]review [D]own' })
   end,
 })

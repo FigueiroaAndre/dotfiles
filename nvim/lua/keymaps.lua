@@ -87,6 +87,23 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
+-- HTML preview: open the saved file in the default browser
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('html-preview-keymap', { clear = true }),
+  pattern = 'html',
+  callback = function(event)
+    vim.keymap.set('n', '<leader>ph', function()
+      local file = vim.api.nvim_buf_get_name(event.buf)
+      if vim.fn.filereadable(file) == 0 then
+        vim.notify('Save the file before you preview it', vim.log.levels.WARN)
+        return
+      end
+      local _, err = vim.ui.open(file)
+      if err then vim.notify(err, vim.log.levels.ERROR) end
+    end, { buffer = event.buf, desc = '[P]review [H]tml' })
+  end,
+})
+
 -- Format
 map(
   '<leader>f',
